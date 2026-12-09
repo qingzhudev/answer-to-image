@@ -1,0 +1,87 @@
+diff --git a/lib/guard.js b/lib/guard.js
+new file mode 100644
+--- /dev/null
++++ b/lib/guard.js
+@@ -0,0 +1,22 @@
++'use strict';
++
++// Local mitigation for GHSA-vfj7-8cjw-p6xm. Reject before recursive walkers.
++module.exports = ast => {
++  const active = new Set();
++  const pending = [{ node: ast, depth: 0, exit: false }];
++  let count = 0;
++  while (pending.length) {
++    const current = pending.pop();
++    const node = current.node;
++    if (!node || typeof node !== 'object') continue;
++    if (current.exit) { active.delete(node); continue; }
++    if (current.depth > 64 || ++count > 10000 || active.has(node)) {
++      throw new SyntaxError('Brace AST exceeds safe depth or node limit');
++    }
++    active.add(node);
++    pending.push({ node, depth: current.depth, exit: true });
++    if (Array.isArray(node.nodes)) {
++      for (const child of node.nodes) pending.push({ node: child, depth: current.depth + 1, exit: false });
++    }
++  }
++};
+diff --git a/lib/compile.js b/lib/compile.js
+--- a/lib/compile.js
++++ b/lib/compile.js
+@@ -1,9 +1,12 @@
+ 'use strict';
++
++const guard = require('./guard');
+ 
+ const fill = require('fill-range');
+ const utils = require('./utils');
+ 
+ const compile = (ast, options = {}) => {
++  guard(ast);
+   const walk = (node, parent = {}) => {
+     const invalidBlock = utils.isInvalidBrace(parent);
+     const invalidNode = node.invalid === true && options.escapeInvalid === true;
+diff --git a/lib/expand.js b/lib/expand.js
+--- a/lib/expand.js
++++ b/lib/expand.js
+@@ -1,4 +1,6 @@
+ 'use strict';
++
++const guard = require('./guard');
+ 
+ const fill = require('fill-range');
+ const stringify = require('./stringify');
+@@ -31,6 +33,7 @@
+ };
+ 
+ const expand = (ast, options = {}) => {
++  guard(ast);
+   const rangeLimit = options.rangeLimit === undefined ? 1000 : options.rangeLimit;
+ 
+   const walk = (node, parent = {}) => {
+diff --git a/lib/stringify.js b/lib/stringify.js
+--- a/lib/stringify.js
++++ b/lib/stringify.js
+@@ -1,8 +1,11 @@
+ 'use strict';
++
++const guard = require('./guard');
+ 
+ const utils = require('./utils');
+ 
+ module.exports = (ast, options = {}) => {
++  guard(ast);
+   const stringify = (node, parent = {}) => {
+     const invalidBlock = options.escapeInvalid && utils.isInvalidBrace(parent);
+     const invalidNode = node.invalid === true && options.escapeInvalid === true;
+diff --git a/lib/parse.js b/lib/parse.js
+--- a/lib/parse.js
++++ b/lib/parse.js
+@@ -74,6 +74,7 @@
+   push({ type: 'bos' });
+ 
+   while (index < length) {
++    if (stack.length > 64) throw new SyntaxError('Brace pattern exceeds safe nesting limit');
+     block = stack[stack.length - 1];
+     value = advance();
+ 

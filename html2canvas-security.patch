@@ -1,0 +1,12 @@
+diff --git a/dist/html2canvas-pro.esm.js b/dist/html2canvas-pro.esm.js
+--- a/dist/html2canvas-pro.esm.js
++++ b/dist/html2canvas-pro.esm.js
+@@ -8171,7 +8171,7 @@
+ 	*/
+ 	documentClone.close();
+ 	const adoptedNode = documentClone.adoptNode(mount.documentElement);
+-	addBase(adoptedNode, baseUri);
++	// Safe isolated input uses absolute data URLs; do not mutate its base URI.
+ 	documentClone.replaceChild(adoptedNode, documentClone.documentElement);
+ 	return iframeLoad;
+ };

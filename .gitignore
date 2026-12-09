@@ -1,0 +1,13 @@
+node_modules/
+.plasmo/
+build/
+.DS_Store
+
+# Generated verification artifacts
+sample-*.png
+button-*.png
+audit-*.json
+acceptance-result.json
+*.tsbuildinfo
+math-fonts.ts
+*.zip

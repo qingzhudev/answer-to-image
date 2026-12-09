@@ -1,0 +1,21 @@
+packages:
+  - '.'
+patchedDependencies:
+  html2canvas-pro@2.5.2: html2canvas-security.patch
+  braces@3.0.3: braces-security.patch
+overrides:
+  sharp: 0.35.5
+  msgpackr: 1.11.5
+  browserslist: 4.29.3
+  content-security-policy-parser: 0.6.0
+  fflate: 0.8.3
+  esbuild: 0.25.12
+  '@parcel/reporter-dev-server': 2.16.4
+  vue: 3.5.44
+  '@vue/server-renderer': 3.5.44
+  svelte: 5.57.2
+  tsup: 9.0.0
+minimumReleaseAgeExclude:
+  - playwright-core@1.64.1
+  - playwright@1.64.1
+  - tsup@9.0.0

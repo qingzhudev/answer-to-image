@@ -1,0 +1,75 @@
+{
+  "name": "chatgpt-answer-to-image",
+  "displayName": "ChatGPT Answer to Image",
+  "version": "0.1.0",
+  "description": "Save one ChatGPT answer as a PNG. Local rendering, no uploads or tracking.",
+  "private": true,
+  "scripts": {
+    "dev": "plasmo dev --target=chrome-mv3",
+    "build": "plasmo build --target=chrome-mv3",
+    "package": "plasmo package --target=chrome-mv3",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx acceptance.ts",
+    "prebuild": "node prepare-fonts.mjs",
+    "lint": "eslint *.ts *.mjs --no-warn-ignored --max-warnings=0"
+  },
+  "dependencies": {
+    "html2canvas-pro": "2.5.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.5",
+    "eslint": "10.12.0",
+    "katex": "0.19.0",
+    "plasmo": "0.90.5",
+    "playwright": "1.64.1",
+    "pnpm": "12.11.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.71.2"
+  },
+  "manifest": {
+    "permissions": [],
+    "host_permissions": [
+      "https://*/*"
+    ],
+    "content_security_policy": {
+      "extension_pages": "script-src 'self'; object-src 'none'"
+    },
+    "icons": {
+      "16": "../icon.png",
+      "32": "../icon.png",
+      "48": "../icon.png",
+      "128": "../icon.png"
+    },
+    "action": {
+      "default_icon": {
+        "16": "../icon.png",
+        "32": "../icon.png",
+        "48": "../icon.png",
+        "128": "../icon.png"
+      }
+    }
+  },
+  "overrides": {
+    "sharp": "0.35.5",
+    "msgpackr": "1.11.5",
+    "browserslist": "4.29.3",
+    "content-security-policy-parser": "0.6.0",
+    "fflate": "0.8.3",
+    "esbuild": "0.25.12",
+    "@parcel/reporter-dev-server": "2.16.4",
+    "vue": "3.5.44",
+    "@vue/server-renderer": "3.5.44",
+    "svelte": "5.57.2",
+    "tsup": "9.0.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.11.2",
+  "type": "module",
+  "alias": {
+    "html2canvas-pro": "./node_modules/html2canvas-pro/dist/html2canvas-pro.esm.js"
+  }
+}
